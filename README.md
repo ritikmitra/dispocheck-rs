@@ -48,7 +48,7 @@ or add manually to `Cargo.toml`:
 
 ```toml
 [dependencies]
-dispocheck = "0.2"
+dispocheck = "0.3"
 ```
 
 ## Usage
@@ -96,7 +96,7 @@ complete runnable example (`cargo run --example signup_validation`).
 
 ```toml
 [dependencies]
-dispocheck = { version = "0.2", default-features = false }
+dispocheck = { version = "0.3", default-features = false }
 ```
 
 `is_disposable_email` and `is_disposable_domain` work identically; only the
@@ -141,9 +141,9 @@ foo.bar.mailinator.com
 ## Performance
 
 Lookups are a single `O(1)` hash-set probe per domain level (typically 1–3
-probes for realistic domains) against data embedded in the binary. Each call
-makes a couple of small, short-lived allocations to normalize and split the
-domain.
+probes for realistic domains) against data embedded in the binary. Domains
+that are already lowercase ASCII are checked without allocating; anything else
+costs one small allocation to lowercase it.
 See [`benches/lookup.rs`](benches/lookup.rs) (`cargo bench`) for
 [Criterion](https://github.com/bheisler/criterion.rs)-based benchmarks.
 

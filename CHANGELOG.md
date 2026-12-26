@@ -12,6 +12,12 @@ tag for the exact upstream commit it was built from.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-27
+
+### Changed
+
+- Lookups are faster and no longer allocate for lowercase ASCII domains.
+
 ### Fixed
 
 - `Blocklist::len()` no longer counts a built-in domain twice when it is added again.

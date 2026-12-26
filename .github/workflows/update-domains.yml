@@ -32,7 +32,7 @@ jobs:
     name: Check upstream & open PR if changed
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -45,6 +45,10 @@ jobs:
         if: steps.fetch.outputs.changed == 'true'
         id: bump
         run: echo "new_version=$(python3 scripts/bump_patch_version.py)" >> "$GITHUB_OUTPUT"
+
+      - name: Update changelog
+        if: steps.fetch.outputs.changed == 'true'
+        run: python3 scripts/update_changelog.py "${{ steps.bump.outputs.new_version }}"
 
       - uses: dtolnay/rust-toolchain@stable
         if: steps.fetch.outputs.changed == 'true'
@@ -59,7 +63,7 @@ jobs:
 
       - name: Open pull request
         if: steps.fetch.outputs.changed == 'true'
-        uses: peter-evans/create-pull-request@v6
+        uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           commit-message: "chore(data): update disposable domain list to upstream ${{ steps.fetch.outputs.upstream_commit }}"
@@ -67,6 +71,7 @@ jobs:
           delete-branch: true
           title: "Update disposable domain list (v${{ steps.bump.outputs.new_version }})"
           labels: automated,dependencies
+          assignees: ritikmitra
           body: |
             Upstream data changed. This PR:
 
@@ -74,6 +79,7 @@ jobs:
               [disposable-email-domains/disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains)
               at commit `${{ steps.fetch.outputs.upstream_commit }}`.
             - Bumps the crate's patch version to `${{ steps.bump.outputs.new_version }}`.
+            - Adds a `CHANGELOG.md` entry for this version.
 
             CI must pass before merging. Merging this PR to `main` triggers
             the release workflow, which tags and publishes the new version

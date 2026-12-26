@@ -1,9 +1,9 @@
-//! # disposable-email-domains
+//! # dispocheck
 //!
 //! Fast, dependency-light checking of disposable / temporary email domains,
 //! built from the community-maintained
 //! [`disposable-email-domains/disposable-email-domains`](https://github.com/disposable-email-domains/disposable-email-domains)
-//! dataset (CC0-licensed, ~8,000 domains and growing).
+//! dataset (CC0-licensed, 12,000+ domains and growing).
 //!
 //! The domain list is embedded at **compile time** as a perfect hash set
 //! ([`phf`](https://docs.rs/phf)), so lookups are `O(1)`, allocation-light,
@@ -47,8 +47,7 @@
 
 extern crate alloc;
 
-use alloc::string::String;
-use alloc::vec::Vec;
+use alloc::borrow::Cow;
 
 #[cfg(feature = "std")]
 extern crate std;
@@ -132,21 +131,29 @@ pub fn iter() -> impl Iterator<Item = &'static &'static str> {
 
 /// Lowercases and trims a domain, stripping a single trailing dot (FQDN
 /// notation).
-fn normalize(domain: &str) -> String {
+///
+/// Borrows the input when it is already lowercase ASCII, which is the usual
+/// case, so that lookups only allocate when there is something to change.
+fn normalize(domain: &str) -> Cow<'_, str> {
     let trimmed = domain.trim().trim_end_matches('.');
-    trimmed.to_lowercase()
+    if trimmed
+        .bytes()
+        .all(|b| b.is_ascii() && !b.is_ascii_uppercase())
+    {
+        Cow::Borrowed(trimmed)
+    } else {
+        Cow::Owned(trimmed.to_lowercase())
+    }
 }
 
 /// Iterator over `domain` and each of its parent domains, most-specific
 /// first, stopping before the bare top-level domain — matching the
 /// suffix-walk algorithm documented by the upstream dataset.
 fn domain_suffixes(domain: &str) -> impl Iterator<Item = &str> {
-    let parts: Vec<&str> = domain.split('.').collect();
-    let len = parts.len();
-    (0..len.saturating_sub(1)).map(move |i| {
-        let start: usize = parts[..i].iter().map(|p| p.len() + 1).sum();
-        &domain[start..]
+    core::iter::successors(Some(domain), |rest| {
+        rest.split_once('.').map(|(_, parent)| parent)
     })
+    .take_while(|suffix| suffix.contains('.'))
 }
 
 #[cfg(feature = "std")]

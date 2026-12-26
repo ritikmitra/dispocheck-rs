@@ -67,15 +67,17 @@ impl Blocklist {
     /// Adds a domain to the blocklist. No-op if already present (whether
     /// from the embedded set or previously added).
     pub fn add_domain(&mut self, domain: &str) {
-        let normalized = normalize(domain);
+        let normalized = normalize(domain).into_owned();
         self.removed.remove(&normalized);
-        self.extra.insert(normalized);
+        if !crate::BLOCKLIST.contains(&normalized) && !normalized.is_empty() {
+            self.extra.insert(normalized);
+        }
     }
 
     /// Removes a domain from the blocklist, whether it came from the
     /// embedded dataset or was added at runtime.
     pub fn remove_domain(&mut self, domain: &str) {
-        let normalized = normalize(domain);
+        let normalized = normalize(domain).into_owned();
         self.extra.remove(&normalized);
         self.removed.insert(normalized);
     }

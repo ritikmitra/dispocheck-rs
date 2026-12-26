@@ -1,0 +1,32 @@
+name: Benchmark
+
+# Started by hand to produce the numbers quoted in the README. Deliberately
+# not run on PRs: shared runners are too noisy to catch real slowdowns.
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    name: Lookup benchmark
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run benchmark
+        # `shell: bash` turns on pipefail, so a failing benchmark isn't
+        # hidden by `tee`.
+        shell: bash
+        run: |
+          cargo bench --bench lookup | tee bench.txt
+          {
+            echo '```'
+            lscpu | grep 'Model name'
+            rustc --version
+            echo
+            cat bench.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

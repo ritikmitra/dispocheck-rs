@@ -164,3 +164,13 @@ fn can_add_subdomain_when_parent_is_not_blocked() {
 
     assert!(list.is_disposable_domain("sub.mailinator.com"));
 }
+
+#[test]
+fn adding_empty_string_should_not_increase_the_count() {
+    let mut list = Blocklist::from_embedded();
+    let before = list.len();
+
+    list.add_domain("");
+
+    assert_eq!(list.len(), before);
+}

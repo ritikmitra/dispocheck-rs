@@ -12,6 +12,11 @@ tag for the exact upstream commit it was built from.
 
 ## [Unreleased]
 
+### Fixed
+
+- `Blocklist::len()` no longer counts a built-in domain twice when it is added again.
+- `Blocklist::add_domain` now ignores empty domains.
+
 ## [0.2.53] - 2026-12-25
 
 ### Changed

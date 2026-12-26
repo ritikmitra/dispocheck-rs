@@ -69,7 +69,7 @@ impl Blocklist {
     pub fn add_domain(&mut self, domain: &str) {
         let normalized = normalize(domain);
         self.removed.remove(&normalized);
-        if !crate::BLOCKLIST.contains(&normalized) {
+        if !crate::BLOCKLIST.contains(&normalized) && !normalized.is_empty() {
             self.extra.insert(normalized);
         }
     }

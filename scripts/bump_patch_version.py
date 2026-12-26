@@ -4,6 +4,7 @@
 Deliberately dependency-free (no cargo-edit) so it runs on a bare CI
 runner with only Python 3 available. Prints the new version to stdout.
 """
+
 import re
 import sys
 from pathlib import Path
@@ -22,7 +23,9 @@ def main() -> int:
     major, minor, patch = (int(g) for g in match.groups())
     new_version = f"{major}.{minor}.{patch + 1}"
 
-    new_text = text[: match.start()] + f'version = "{new_version}"' + text[match.end() :]
+    new_text = (
+        text[: match.start()] + f'version = "{new_version}"' + text[match.end() :]
+    )
     CARGO_TOML.write_text(new_text)
 
     print(new_version)

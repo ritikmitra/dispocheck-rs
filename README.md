@@ -6,7 +6,7 @@
 [![Domain list updated](https://github.com/ritikmitra/dispocheck-rs/actions/workflows/update-domains.yml/badge.svg)](https://github.com/ritikmitra/dispocheck-rs/actions/workflows/update-domains.yml)
 [![codecov](https://codecov.io/gh/ritikmitra/dispocheck-rs/branch/main/graph/badge.svg)](https://codecov.io/gh/ritikmitra/dispocheck-rs)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
-[![Minimum Supported Rust Version](https://img.shields.io/badge/MSRV-1.74-informational)](Cargo.toml)
+[![Minimum Supported Rust Version](https://img.shields.io/crates/msrv/dispocheck)](Cargo.toml)
 
 Dispocheck is a fast, production-ready Rust library for detecting disposable and temporary email domains. It embeds the community-maintained [`disposable-email-domains/disposable-email-domains`](https://github.com/disposable-email-domains/disposable-email-domains) dataset directly into your binary using compile-time generated perfect hash tables (phf), providing constant-time lookups with zero runtime parsing. dispocheck provides an idiomatic, production-ready Rust implementation backed by the upstream dataset.
 

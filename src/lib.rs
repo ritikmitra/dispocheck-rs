@@ -3,7 +3,7 @@
 //! Fast, dependency-light checking of disposable / temporary email domains,
 //! built from the community-maintained
 //! [`disposable-email-domains/disposable-email-domains`](https://github.com/disposable-email-domains/disposable-email-domains)
-//! dataset (CC0-licensed, ~8,000 domains and growing).
+//! dataset (CC0-licensed, 12,000+ domains and growing).
 //!
 //! The domain list is embedded at **compile time** as a perfect hash set
 //! ([`phf`](https://docs.rs/phf)), so lookups are `O(1)`, allocation-light,

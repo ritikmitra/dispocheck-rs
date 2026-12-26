@@ -20,11 +20,10 @@ assert!(!is_disposable_email("someone@gmail.com"));
 
 ## Why this crate
 
-- **Zero runtime cost to load the list.** The ~8,000-domain dataset is
+- **Zero runtime cost to load the list.** The 12,000+ domain dataset is
   compiled into a [perfect hash set](https://docs.rs/phf) at build time via
-  `build.rs`. There's no file I/O, no parsing, and no heap allocation for a
-  lookup — it's an `O(1)` hash lookup against static data baked into your
-  binary.
+  `build.rs`. There's no file I/O and no list parsing at runtime — each check
+  is an `O(1)` hash lookup against static data baked into your binary.
 - **Correct subdomain matching.** `mailinator.com` in the list also blocks
   `anything.mailinator.com`, matching the algorithm the upstream project
   documents (and that every other language binding implements).
@@ -35,7 +34,7 @@ assert!(!is_disposable_email("someone@gmail.com"));
   no async runtime pulled in for a domain lookup).
 - **`no_std` compatible** (without the default `std` feature) for embedded
   or constrained environments; the compile-time list still works fully.
-- **Escape hatch for custom lists.** [`Blocklist`](https://docs.rs/disposable-email-domains/latest/disposable_email_domains/struct.Blocklist.html)
+- **Escape hatch for custom lists.** [`Blocklist`](https://docs.rs/dispocheck/latest/dispocheck/struct.Blocklist.html)
   lets you merge in your own domains or swap in a freshly-fetched list at
   runtime, without recompiling.
 
@@ -49,7 +48,7 @@ or add manually to `Cargo.toml`:
 
 ```toml
 [dependencies]
-dispocheck = "0.1"
+dispocheck = "0.2"
 ```
 
 ## Usage
@@ -97,7 +96,7 @@ complete runnable example (`cargo run --example signup_validation`).
 
 ```toml
 [dependencies]
-dispocheck = { version = "0.1", default-features = false }
+dispocheck = { version = "0.2", default-features = false }
 ```
 
 `is_disposable_email` and `is_disposable_domain` work identically; only the
@@ -111,7 +110,7 @@ repository checks upstream every day, and when the list has actually
 changed:
 
 1. It vendors the new `disposable_email_blocklist.conf` into `data/`.
-2. Bumps the crate's patch version.
+2. Bumps the crate's patch version and adds a [changelog](CHANGELOG.md) entry.
 3. Opens a pull request with the diff, which must pass the full CI suite
    (tests, clippy, `cargo-deny`, `cargo-audit`) before merge.
 
@@ -121,7 +120,7 @@ automatically. The exact upstream commit any given release was built from
 is always recorded in [`data/SOURCE_COMMIT`](data/SOURCE_COMMIT).
 
 If you need guaranteed same-day freshness rather than waiting for a release,
-use [`Blocklist::from_domains`](https://docs.rs/disposable-email-domains/latest/disposable_email_domains/struct.Blocklist.html#method.from_domains)
+use [`Blocklist::from_domains`](https://docs.rs/dispocheck/latest/dispocheck/struct.Blocklist.html#method.from_domains)
 to load a list you fetch yourself at startup.
 
 ## How matching works
@@ -142,8 +141,9 @@ foo.bar.mailinator.com
 ## Performance
 
 Lookups are a single `O(1)` hash-set probe per domain level (typically 1–3
-probes for realistic domains) against data embedded in the binary — no
-allocation on the hot path for `is_disposable_domain`/`is_disposable_email`.
+probes for realistic domains) against data embedded in the binary. Each call
+makes a couple of small, short-lived allocations to normalize and split the
+domain.
 See [`benches/lookup.rs`](benches/lookup.rs) (`cargo bench`) for
 [Criterion](https://github.com/bheisler/criterion.rs)-based benchmarks.
 
@@ -161,15 +161,15 @@ See [`benches/lookup.rs`](benches/lookup.rs) (`cargo bench`) for
 ├── tests/               # Integration tests
 ├── benches/             # Criterion benchmarks
 ├── examples/            # Runnable usage examples
-└── scripts/             # update_domains.sh, bump_patch_version.py (used by CI)
+└── scripts/             # Domain update, version bump and changelog scripts (used by CI)
 ```
 
 ## Comparison with other approaches
 
 | Approach | This crate | Bundling the `.conf` file yourself + `HashSet` at runtime |
 |---|---|---|
-| Lookup cost | `O(1)`, compile-time hash set, no allocation | `O(1)`, but pay parse + hash-set build cost at startup |
-| Binary size | List baked in (~150 KB source data) | Same, plus you write the loader |
+| Lookup cost | `O(1)`, compile-time hash set, no startup cost | `O(1)`, but pay parse + hash-set build cost at startup |
+| Binary size | List baked in (~200 KB source data) | Same, plus you write the loader |
 | Freshness | Automated daily upstream sync + release | Manual |
 | `no_std` | Supported | Typically not (needs `std::fs`) |
 

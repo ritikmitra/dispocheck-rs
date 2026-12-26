@@ -1,4 +1,4 @@
-//! # disposable-email-domains
+//! # dispocheck
 //!
 //! Fast, dependency-light checking of disposable / temporary email domains,
 //! built from the community-maintained

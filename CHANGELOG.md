@@ -12,6 +12,12 @@ tag for the exact upstream commit it was built from.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-26
+
+### Changed
+
+- Updated the disposable domain list (0 added, 1 removed).
+
 ## [0.3.0] - 2026-12-27
 
 ### Changed

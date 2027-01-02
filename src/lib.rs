@@ -1,7 +1,7 @@
-//! # dispocheck
+//! Detect disposable, temporary and throwaway (burner) email addresses.
 //!
-//! Fast, dependency-light checking of disposable / temporary email domains,
-//! built from the community-maintained
+//! Fast, offline, dependency-light checks, for example to block throwaway
+//! addresses at signup. Built from the community-maintained
 //! [`disposable-email-domains/disposable-email-domains`](https://github.com/disposable-email-domains/disposable-email-domains)
 //! dataset (CC0-licensed, 12,000+ domains and growing).
 //!

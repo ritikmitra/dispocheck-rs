@@ -1,4 +1,4 @@
-# Dispocheck
+# Dispocheck: disposable email detection for Rust
 
 [![Crates.io](https://img.shields.io/crates/v/dispocheck.svg)](https://crates.io/crates/dispocheck)
 [![Docs.rs](https://img.shields.io/docsrs/dispocheck)](https://docs.rs/dispocheck)
@@ -8,8 +8,16 @@
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
 [![Minimum Supported Rust Version](https://img.shields.io/crates/msrv/dispocheck)](Cargo.toml)
 
-Dispocheck is a fast, production-ready Rust library for detecting disposable and temporary email domains. It embeds the community-maintained [`disposable-email-domains/disposable-email-domains`](https://github.com/disposable-email-domains/disposable-email-domains) dataset directly into your binary using compile-time generated perfect hash tables (phf), providing constant-time lookups with zero runtime parsing. dispocheck provides an idiomatic, production-ready Rust implementation backed by the upstream dataset.
+Dispocheck is a Rust library that detects disposable email addresses, also
+known as temporary, throwaway or burner emails, so you can block them at
+signup. It checks an address against 12,000+ known domains, including
+Mailinator, Guerrilla Mail, 10 Minute Mail, YOPmail and Temp Mail.
 
+The check runs offline, with no API key and no network request. The
+community-maintained
+[`disposable-email-domains`](https://github.com/disposable-email-domains/disposable-email-domains)
+list is compiled into your binary as a perfect hash table, and new versions
+are published automatically as that list changes.
 
 ```rust
 use dispocheck::is_disposable_email;
@@ -18,7 +26,7 @@ assert!(is_disposable_email("someone@mailinator.com"));
 assert!(!is_disposable_email("someone@gmail.com"));
 ```
 
-## Why this crate
+## Why use Dispocheck
 
 - **Zero runtime cost to load the list.** The 12,000+ domain dataset is
   compiled into a [perfect hash set](https://docs.rs/phf) at build time via
@@ -53,7 +61,7 @@ dispocheck = "0.3"
 
 ## Usage
 
-### Basic check
+### Block disposable emails at signup
 
 ```rust
 use dispocheck::is_disposable_email;
@@ -66,7 +74,7 @@ fn validate_signup_email(email: &str) -> Result<(), &'static str> {
 }
 ```
 
-### Checking a domain directly
+### Check a domain directly
 
 ```rust
 use dispocheck::is_disposable_domain;
@@ -76,7 +84,7 @@ assert!(is_disposable_domain("sub.mailinator.com")); // subdomains match too
 assert!(!is_disposable_domain("example.com"));
 ```
 
-### Custom or runtime-extended lists
+### Add or allow your own domains
 
 ```rust
 use dispocheck::Blocklist;
@@ -172,6 +180,30 @@ See [`benches/lookup.rs`](benches/lookup.rs) (`cargo bench`) for
 | Binary size | List baked in (~200 KB source data) | Same, plus you write the loader |
 | Freshness | Automated daily upstream sync + release | Manual |
 | `no_std` | Supported | Typically not (needs `std::fs`) |
+
+## FAQ
+
+### Does it call an external API?
+
+No. The domain list is part of your binary, so email addresses never leave
+your application.
+
+### Does it check that an email address exists?
+
+No. It only tells you whether the domain is a known disposable one. Validate
+the syntax with an email-parsing crate, and send a confirmation email to prove
+that the mailbox exists.
+
+### Can it catch every temporary email address?
+
+No blocklist can, because new disposable domains appear all the time. Keep the
+crate up to date, and use `Blocklist` to add domains you see being abused.
+
+### What if a domain is blocked by mistake?
+
+Allow it in your application with `Blocklist::remove_domain`, and report it
+[upstream](https://github.com/disposable-email-domains/disposable-email-domains)
+so that it gets fixed for everyone.
 
 ## Contributing
 

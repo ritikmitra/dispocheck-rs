@@ -4,15 +4,15 @@ version = "0.3.1"
 edition = "2024"
 rust-version = "1.97"
 authors = ["Ritik Mitra"]
-description = "Fast, production-ready disposable email detection for Rust with compile-time optimized lookups."
+description = "Detect and block disposable, temporary and throwaway (burner) email addresses. Fast offline lookups against an automatically updated domain blocklist embedded at compile time."
 
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/ritikmitra/dispocheck-rs"
 homepage = "https://github.com/ritikmitra/dispocheck-rs"
 documentation = "https://docs.rs/dispocheck"
 readme = "README.md"
-keywords = ["email", "disposable", "validation", "spam", "domain"]
-categories = ["email", "development-tools", "no-std"]
+keywords = ["disposable-email", "temporary-email", "email-validation", "email", "blocklist"]
+categories = ["email", "web-programming", "no-std"]
 exclude = [".github/*", "scripts/*"]
 
 [badges]
